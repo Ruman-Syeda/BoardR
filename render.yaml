@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: BoardR
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.2
