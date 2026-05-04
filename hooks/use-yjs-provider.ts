@@ -6,11 +6,22 @@ import { WebrtcProvider } from 'y-webrtc'
 import type { Stroke, UserAwareness, Point } from '@/lib/whiteboard-types'
 import { USER_COLORS } from '@/lib/whiteboard-types'
 
-const SIGNALING_SERVERS = [
+const PUBLIC_SIGNALING_SERVERS = [
   'wss://signaling.yjs.dev',
   'wss://y-webrtc-signaling-eu.herokuapp.com',
   'wss://y-webrtc-signaling-us.herokuapp.com',
 ]
+
+function getSignalingServers(): string[] {
+  if (typeof window === 'undefined') {
+    return PUBLIC_SIGNALING_SERVERS
+  }
+
+  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
+  const sameOriginSignaling = `${protocol}://${window.location.host}/signaling`
+
+  return [sameOriginSignaling, ...PUBLIC_SIGNALING_SERVERS]
+}
 
 function generateUserId(): string {
   return Math.random().toString(36).substring(2, 10)
@@ -48,7 +59,7 @@ export function useYjsProvider(roomId: string) {
     setLocalUser(user)
 
     const provider = new WebrtcProvider(roomId, ydoc, {
-      signaling: SIGNALING_SERVERS,
+      signaling: getSignalingServers(),
     })
     providerRef.current = provider
 
